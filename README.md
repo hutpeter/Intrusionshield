@@ -13,3 +13,9 @@ npm start
 Open http://127.0.0.1:3000 for the dashboard. Use `PORT` to change the port or `HOST` to change the bind address.
 
 `GET /api/readings` returns up to 60 timestamped samples in chronological order. The dashboard uses the same feed for the current pressure and the rolling chart. Sample history is held in memory and starts fresh on restart.
+
+## Pressure charts and alerts
+
+The simulator maps the high port to the hospital room and the low port to the hallway. Both absolute pressure charts use the same scale. The differential chart shows room minus hallway pressure, with a red line at 30 Pa for the demo.
+
+The planned RHEA admin portal will let admins set the alert threshold, choose email or SMS delivery, and enter an email address or phone number in the corresponding field.

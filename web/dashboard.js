@@ -1,12 +1,19 @@
 const status = document.querySelector('#status');
-const canvas = document.querySelector('#chart');
-const context = canvas.getContext('2d');
+const alertThreshold = 30;
+const thresholdColor = '#ff747d';
+const charts = [
+  { canvas: document.querySelector('#chart'), field: 'differentialPa', range: [10, 50], threshold: alertThreshold },
+  { canvas: document.querySelector('#room-chart'), field: 'highPa', range: [101310, 101380] },
+  { canvas: document.querySelector('#hallway-chart'), field: 'lowPa', range: [101310, 101380] }
+];
+document.querySelector('#alert-threshold').textContent = `Demo alert threshold: ${alertThreshold} Pa`;
 const formatPressure = new Intl.NumberFormat();
 const formatTime = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });
 let readings = [];
 let capacity = 60;
 
-function drawChart() {
+function drawChart({ canvas, field, range, threshold }) {
+  const context = canvas.getContext('2d');
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   const scale = devicePixelRatio || 1;
@@ -14,13 +21,13 @@ function drawChart() {
   canvas.height = height * scale;
   context.scale(scale, scale);
 
-  const left = 40;
+  const left = 65;
   const right = width - 12;
   const top = 14;
   const bottom = height - 28;
-  const values = readings.map(reading => reading.differentialPa);
-  const low = Math.floor(Math.min(10, ...values) / 10) * 10;
-  const high = Math.ceil(Math.max(50, ...values) / 10) * 10;
+  const values = readings.map(reading => reading[field]);
+  const low = Math.floor(Math.min(range[0], ...values) / 10) * 10;
+  const high = Math.ceil(Math.max(range[1], ...values) / 10) * 10;
   const x = index => right - (readings.length - 1 - index) * (right - left) / (capacity - 1);
   const y = value => bottom - (value - low) * (bottom - top) / (high - low);
 
@@ -28,7 +35,7 @@ function drawChart() {
   context.fillStyle = '#9bacbc';
   context.strokeStyle = '#293849';
   for (let value = low; value <= high; value += 10) {
-    context.fillText(String(value), 3, y(value) + 4);
+    context.fillText(formatPressure.format(value), 3, y(value) + 4);
     context.beginPath();
     context.moveTo(left, y(value));
     context.lineTo(right, y(value));
@@ -37,6 +44,15 @@ function drawChart() {
   context.fillText(`${capacity - 1}s ago`, left, height - 5);
   context.textAlign = 'right';
   context.fillText('Latest', right, height - 5);
+
+  if (threshold !== undefined) {
+    context.strokeStyle = thresholdColor;
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(left, y(threshold));
+    context.lineTo(right, y(threshold));
+    context.stroke();
+  }
 
   if (!values.length) return;
   context.strokeStyle = '#5de2ce';
@@ -74,7 +90,7 @@ async function refresh() {
     const updated = document.querySelector('#updated');
     updated.dateTime = sample.timestamp;
     updated.textContent = formatTime.format(new Date(sample.timestamp));
-    drawChart();
+    charts.forEach(drawChart);
     const stale = Date.now() - Date.parse(sample.timestamp) > nextPoll * 3;
     setStatus(stale ? 'stale' : 'live', stale ? 'Readings delayed' : 'Live simulator');
   } catch {
@@ -84,5 +100,6 @@ async function refresh() {
   }
 }
 
-new ResizeObserver(drawChart).observe(canvas);
+const resizeObserver = new ResizeObserver(() => charts.forEach(drawChart));
+charts.forEach(({ canvas }) => resizeObserver.observe(canvas));
 refresh();

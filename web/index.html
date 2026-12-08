@@ -18,14 +18,25 @@
     <h1>Differential pressure</h1>
     <p class="intro">Simulated sensor · One reading per second</p>
     <section class="metrics" aria-label="Latest reading">
-      <div class="card primary"><h2>Pressure difference</h2><p><strong id="difference">—</strong> <span>Pa</span></p><small>High port minus low port</small></div>
-      <div class="card"><h2>High port</h2><p><strong id="high">—</strong> <span>Pa</span></p><small>Absolute pressure</small></div>
-      <div class="card"><h2>Low port</h2><p><strong id="low">—</strong> <span>Pa</span></p><small>Absolute pressure</small></div>
+      <div class="card primary"><h2>Pressure difference</h2><p><strong id="difference">—</strong> <span>Pa</span></p><small>Hospital room minus hallway</small></div>
+      <div class="card"><h2>Hospital room</h2><p><strong id="high">—</strong> <span>Pa</span></p><small>Absolute pressure</small></div>
+      <div class="card"><h2>Hallway</h2><p><strong id="low">—</strong> <span>Pa</span></p><small>Absolute pressure</small></div>
     </section>
     <section class="card trend" aria-labelledby="trend-label">
-      <div class="trend-header"><h2 id="trend-label">Pressure trend</h2><span id="count">0 / 60 readings</span></div>
-      <div class="chart"><canvas id="chart" role="img" aria-label="Differential pressure history in pascals"></canvas></div>
-      <footer>Latest sample <time id="updated">—</time></footer>
+      <div class="trend-header"><h2 id="trend-label">Differential pressure (Pa)</h2><span id="count">0 / 60 readings</span></div>
+      <div class="chart"><canvas id="chart" role="img" aria-labelledby="trend-label" aria-describedby="alert-threshold"></canvas></div>
+      <footer class="trend-footer">
+        <span>Latest sample <time id="updated">—</time></span>
+        <span id="alert-threshold" class="threshold"></span>
+      </footer>
+    </section>
+    <section class="card trend" aria-labelledby="room-trend-label">
+      <h2 id="room-trend-label">Hospital room pressure (Pa)</h2>
+      <div class="chart"><canvas id="room-chart" role="img" aria-labelledby="room-trend-label"></canvas></div>
+    </section>
+    <section class="card trend" aria-labelledby="hallway-trend-label">
+      <h2 id="hallway-trend-label">Hallway pressure (Pa)</h2>
+      <div class="chart"><canvas id="hallway-chart" role="img" aria-labelledby="hallway-trend-label"></canvas></div>
     </section>
   </main>
 </body>

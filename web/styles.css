@@ -1,0 +1,41 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #e8eff5;
+  background: #0d141c;
+  --muted: #9bacbc;
+  --accent: #5de2ce;
+  --line: #293849;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.shell { width: min(1080px, calc(100% - 40px)); margin-inline: auto; }
+.masthead { background: #101923; border-bottom: 1px solid var(--line); }
+.masthead-inner { display: flex; align-items: center; justify-content: space-between; min-height: 68px; }
+.brand { font-size: 1.3rem; letter-spacing: .22em; font-weight: 800; }
+.status { color: #ffd09a; border: 1px solid currentColor; border-radius: 100px; padding: 5px 12px; font-size: .8rem; }
+.status[data-state="live"] { color: var(--accent); }
+main { padding-block: 42px; }
+h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.1rem); letter-spacing: -.045em; }
+.intro { color: var(--muted); margin: 8px 0 26px; }
+.metrics { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px; }
+.card { background: #141f2b; border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+.primary { background: #132822; border-color: #31574e; }
+h2 { margin: 0; font-size: .95rem; font-weight: 650; }
+.card p { margin: 10px 0 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.card strong { font-size: clamp(1.6rem, 4vw, 2.6rem); letter-spacing: -.04em; }
+.primary strong { color: var(--accent); }
+.card small, .card p span, .trend-header span, footer { color: var(--muted); }
+.trend { margin-top: 16px; }
+.trend-header { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.trend-header span, footer { font-size: .8rem; }
+.chart { height: clamp(215px, 33vw, 340px); margin-block: 12px; }
+canvas { width: 100%; height: 100%; display: block; }
+footer { border-top: 1px solid var(--line); padding-top: 13px; }
+time { color: #e8eff5; margin-left: 6px; font-variant-numeric: tabular-nums; }
+@media (max-width: 650px) {
+  main { padding-block: 28px; }
+  .metrics { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .primary { grid-column: span 2; }
+  .card { padding: 14px; }
+}

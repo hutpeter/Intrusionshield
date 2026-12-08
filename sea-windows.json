@@ -1,0 +1,11 @@
+{
+  "main": "server.js",
+  "mainFormat": "module",
+  "output": "RHEA.exe",
+  "disableExperimentalSEAWarning": true,
+  "assets": {
+    "index.html": "web/index.html",
+    "dashboard.js": "web/dashboard.js",
+    "styles.css": "web/styles.css"
+  }
+}

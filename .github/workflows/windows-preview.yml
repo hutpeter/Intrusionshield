@@ -1,0 +1,60 @@
+name: RHEA Windows preview
+
+on:
+  push:
+    branches: [feature/rhea-pressure-simulator]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.x'
+      - run: node --build-sea sea-windows.json
+      - name: Verify standalone dashboard and simulator
+        shell: pwsh
+        run: |
+          $testDir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'rhea-preview')
+          Copy-Item RHEA.exe $testDir
+          $log = Join-Path $testDir 'stdout.txt'
+          $app = Start-Process -FilePath (Join-Path $testDir 'RHEA.exe') -WorkingDirectory $testDir `
+            -ArgumentList '--no-browser' -RedirectStandardOutput $log -PassThru
+          try {
+            $url = $null
+            for ($tries = 0; $tries -lt 40 -and !$url; $tries++) {
+              if ($app.HasExited) { throw "RHEA exited with code $($app.ExitCode)" }
+              $line = Select-String -Path $log -Pattern 'RHEA listening on (http://127\.0\.0\.1:\d+)'
+              if ($line) { $url = $line.Matches[0].Groups[1].Value }
+              if (!$url) { Start-Sleep -Milliseconds 250 }
+            }
+            if (!$url) { throw 'RHEA did not start its local server' }
+            $page = Invoke-WebRequest $url
+            if ($page.Content -notmatch 'room-chart' -or $page.Content -notmatch 'hallway-chart') {
+              throw 'Dashboard charts are missing'
+            }
+            $script = Invoke-WebRequest "$url/dashboard.js"
+            $style = Invoke-WebRequest "$url/styles.css"
+            if ($script.Content -notmatch 'alertThreshold = 30' -or $style.Content -notmatch 'trend-footer') {
+              throw 'Embedded dashboard assets are missing or outdated'
+            }
+            $first = (Invoke-RestMethod "$url/api/readings").readings[-1]
+            Start-Sleep -Milliseconds 1200
+            $latest = (Invoke-RestMethod "$url/api/readings").readings[-1]
+            if ($latest.timestamp -le $first.timestamp -or
+                $latest.differentialPa -ne ($latest.highPa - $latest.lowPa)) {
+              throw 'The pressure simulator is not producing valid live readings'
+            }
+          } finally {
+            if (!$app.HasExited) { Stop-Process -Id $app.Id }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RHEA-Windows-x64
+          path: RHEA.exe
+          if-no-files-found: error

@@ -1,5 +1,9 @@
+import { execFile } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { getAsset, isSea } from 'node:sea';
+
+const standalone = isSea();
 
 const intervalMs = 1000;
 const capacity = 60;
@@ -20,16 +24,16 @@ const files = new Map(await Promise.all([
   ['/dashboard.js', 'dashboard.js', 'text/javascript'],
   ['/styles.css', 'styles.css', 'text/css']
 ].map(async ([route, file, type]) => [route, {
-  body: await readFile(new URL(`./web/${file}`, import.meta.url)),
+  body: standalone ? getAsset(file, 'utf8') : await readFile(new URL(`./web/${file}`, import.meta.url)),
   type
 }])));
 
 sample();
 setInterval(sample, intervalMs);
 
-const port = Number(process.env.PORT ?? 3000);
-const host = process.env.HOST ?? '127.0.0.1';
-createServer((request, response) => {
+const port = standalone ? 0 : Number(process.env.PORT ?? 3000);
+const host = standalone ? '127.0.0.1' : (process.env.HOST ?? '127.0.0.1');
+const server = createServer((request, response) => {
   if (request.method !== 'GET') {
     response.writeHead(405, { Allow: 'GET' }).end();
     return;
@@ -48,4 +52,16 @@ createServer((request, response) => {
   }
   response.writeHead(200, { 'Content-Type': file.type + '; charset=utf-8' });
   response.end(file.body);
-}).listen(port, host, () => console.log(`RHEA listening on http://${host}:${port}`));
+});
+server.listen(port, host, () => {
+  const url = `http://${host}:${server.address().port}`;
+  console.log(`RHEA listening on ${url}`);
+  if (!standalone) return;
+
+  console.log('Keep this window open while using RHEA. Close it to stop the simulator.');
+  if (process.platform === 'win32' && !process.argv.includes('--no-browser')) {
+    execFile('rundll32.exe', ['url.dll,FileProtocolHandler', url], error => {
+      if (error) console.log(`Open ${url} in your browser.`);
+    });
+  }
+});
